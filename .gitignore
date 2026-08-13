@@ -28,6 +28,11 @@ target
 
 # Local dev files
 opencode-dev
+product-copilot/.local-password
+product-copilot/.pid
+product-copilot/*.log
+product-copilot/.runtime-launch.ps1
+product-backups/
 UPCOMING_CHANGELOG.md
 logs/
 *.bun-build

@@ -1408,6 +1408,9 @@ const layer = Layer.effect(
 
           provider.models = yield* Effect.promise(async () => {
             const next = await models(toPublicInfo(provider), { auth: pluginAuth })
+            console.error(
+              `[provider-init] plugin models provider=${providerID} auth=${pluginAuth?.type ?? "none"} in=${Object.keys(provider.models).length} out=${Object.keys(next).length}`,
+            )
             return Object.fromEntries(
               Object.entries(next).map(([id, model]) => [
                 id,
@@ -1552,7 +1555,10 @@ const layer = Layer.effect(
           if (disabled.has(providerID)) continue
 
           const stored = yield* auth.get(providerID).pipe(Effect.orDie)
-          if (!stored) continue
+          if (!stored) {
+            console.error(`[provider-init] skip plugin auth provider=${providerID} reason=no-stored-auth`)
+            continue
+          }
           if (!plugin.auth.loader) continue
 
           const options = yield* Effect.promise(() =>
@@ -1652,6 +1658,7 @@ const layer = Layer.effect(
           }
 
           if (Object.keys(provider.models).length === 0) {
+            console.error(`[provider-init] delete empty provider=${providerID}`)
             delete providers[providerID]
             continue
           }
@@ -1813,6 +1820,10 @@ const layer = Layer.effect(
       const provider = s.providers[providerID]
       if (!provider) {
         const catalogProvider = s.catalog[providerID]
+        const catalogKeys = catalogProvider ? Object.keys(catalogProvider.models) : []
+        console.error(
+          `[getModel] missing provider=${providerID} model=${modelID} connected=[${Object.keys(s.providers).join(",")}] catalogKeys=${catalogKeys.length}`,
+        )
         const suggestions = catalogProvider
           ? modelSuggestions(catalogProvider, modelID, runtimeFlags.enableExperimentalModels)
           : fuzzysort
@@ -1821,8 +1832,14 @@ const layer = Layer.effect(
         return yield* new ModelNotFoundError({ providerID, modelID, suggestions })
       }
 
-      const info = provider.models[modelID]
+      const info =
+        provider.models[modelID] ??
+        Object.values(provider.models).find((model) => model.id === modelID || model.api.id === modelID)
       if (!info) {
+        const keys = Object.keys(provider.models)
+        console.error(
+          `[getModel] missing model provider=${providerID} model=${modelID} keyCount=${keys.length} hasKey=${Object.hasOwn(provider.models, modelID)}`,
+        )
         const current = modelSuggestions(provider, modelID, runtimeFlags.enableExperimentalModels)
         const suggestions = current.length
           ? current

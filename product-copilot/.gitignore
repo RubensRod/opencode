@@ -1,0 +1,4 @@
+.local-password
+*.log
+.pid
+.runtime-launch.ps1

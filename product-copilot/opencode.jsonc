@@ -1,0 +1,57 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "enabled_providers": ["github-copilot"],
+  "disabled_providers": [
+    "google",
+    "anthropic",
+    "openai",
+    "opencode",
+    "xai",
+    "ollama",
+    "openrouter",
+    "azure",
+    "amazon-bedrock"
+  ],
+  "model": "github-copilot/gpt-4o",
+  "small_model": "github-copilot/gpt-4o",
+  "share": "disabled",
+  "autoupdate": false,
+  "snapshot": false,
+  "server": {
+    "hostname": "127.0.0.1",
+    "port": 4010
+  },
+  "permission": {
+    "*": "deny",
+    "bash": "deny",
+    "edit": "deny",
+    "read": "deny",
+    "write": "deny",
+    "glob": "deny",
+    "grep": "deny",
+    "list": "deny",
+    "task": "deny",
+    "webfetch": "deny",
+    "websearch": "deny",
+    "lsp": "deny",
+    "skill": "deny",
+    "todowrite": "deny",
+    "question": "deny",
+    "external_directory": "deny"
+  },
+  "tools": {
+    "bash": false,
+    "edit": false,
+    "write": false,
+    "read": false,
+    "glob": false,
+    "grep": false,
+    "list": false,
+    "task": false,
+    "webfetch": false,
+    "websearch": false,
+    "lsp": false,
+    "skill": false,
+    "todowrite": false
+  }
+}

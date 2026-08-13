@@ -79,12 +79,24 @@ export async function CopilotAuthPlugin(input: PluginInput): Promise<Hooks> {
         )
           .then((result) => {
             models = result.models
-            return Object.fromEntries(
+            const picked = Object.fromEntries(
               Object.entries(result.models).filter(([, model]) => result.pickerEnabled.has(model.api.id)),
             )
+            const pickedCount = Object.keys(picked).length
+            const allCount = Object.keys(result.models).length
+            if (pickedCount === 0) {
+              console.error(
+                `[copilot-models] picker filter emptied models all=${allCount} pickerEnabled=${result.pickerEnabled.size}; keeping unfiltered result keys`,
+              )
+              return result.models
+            }
+            return picked
           })
           .catch((error) => {
             models = {}
+            console.error(
+              `[copilot-models] live fetch failed; falling back to catalog count=${Object.keys(provider.models).length} err=${error instanceof Error ? error.name : "unknown"}`,
+            )
             return Object.fromEntries(
               Object.entries(provider.models).map(([id, model]) => [id, fix(model, base(auth.enterpriseUrl))]),
             )
